@@ -151,6 +151,21 @@ test('cli preserves help, version, Markdown, and JSON output', () => {
   assert.equal(JSON.parse(json.stdout).actionClass, 'write');
 });
 
+test('cross-field destructive fixture is classified for explicit owner approval', () => {
+  const input = load('cross-field-destructive-request.json');
+  const plan = planAction(input);
+  assert.equal(plan.actionClass, 'destructive');
+  assert.equal(plan.blocked, false);
+  assert.equal(plan.minimumApproval, 'explicit owner approval');
+
+  const result = runCli(['fixtures/cross-field-destructive-request.json', '--format', 'json']);
+  assert.equal(result.status, 0, result.stderr);
+  const cliPlan = JSON.parse(result.stdout);
+  assert.equal(cliPlan.actionClass, 'destructive');
+  assert.equal(cliPlan.blocked, false);
+  assert.equal(cliPlan.minimumApproval, 'explicit owner approval');
+});
+
 test('cli preserves token boundaries and negated-action semantics', () => {
   const cases = [
     ['readonly-secretary-request.json', 'readonly'],
